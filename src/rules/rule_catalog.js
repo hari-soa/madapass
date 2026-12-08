@@ -1,6 +1,8 @@
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 const SPONSORS = ["pepsi", "starbucks", "shell", "mcdonalds", "nike", "apple", "google", "amazon"];
 const ELEMENTS = ["H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne", "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca", "Fe", "Cu", "Zn", "Ag", "Au", "Pb", "U"];
+const DAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+const COLORS = ["red", "blue", "green", "yellow", "purple", "orange", "black", "white", "pink"];
 const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
 
 function randomInt(min, max) {
@@ -11,12 +13,20 @@ function pick(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
+function pickAllowed(values, context) {
+  return pick(values.filter((value) => {
+    if (context.ids.has("no_letter_e") && /e/i.test(value)) return false;
+    if (context.ids.has("no_repeating_chars") && /(.)\1/.test(value)) return false;
+    return true;
+  }));
+}
+
 function sumDigits(str) {
   return (str.match(/\d/g) || []).reduce((s, d) => s + parseInt(d, 10), 0);
 }
 
 function extractRomans(str) {
-  const matches = str.toUpperCase().match(/[IVXLCDM]+/g) || [];
+  const matches = str.match(/[IVXLCDM]+/g) || [];
   return matches;
 }
 
@@ -94,8 +104,9 @@ export const RULE_FACTORIES = [
   },
   {
     id: "digit_sum",
-    create: () => {
-      const target = randomInt(15, 40);
+    create: (context) => {
+      const base = context.year ? sumDigits(context.year) : 10;
+      const target = base + randomInt(5, 15);
       return {
         id: "digit_sum",
         title: `Rule`,
@@ -107,8 +118,8 @@ export const RULE_FACTORIES = [
   },
   {
     id: "include_month",
-    create: () => {
-      const month = pick(MONTHS);
+    create: (context) => {
+      const month = pickAllowed(MONTHS, context);
       return {
         id: "include_month",
         title: `Rule`,
@@ -123,15 +134,18 @@ export const RULE_FACTORIES = [
     create: () => ({
       id: "include_roman",
       title: `Rule`,
-      description: "Your password must include a Roman numeral.",
-      check: (pw) => /[IVXLCDM]/i.test(pw),
+      description: "Your password must include an uppercase Roman numeral.",
+      check: (pw) => /[IVXLCDM]/.test(pw),
       unlockAfter: 1,
     }),
   },
   {
     id: "roman_product",
-    create: () => {
-      const target = pick([20, 25, 30, 35, 40, 42, 50, 60]);
+    create: (context) => {
+      const targets = context.ids.has("no_repeating_chars")
+        ? [20, 25, 30, 40, 50, 60]
+        : [20, 25, 30, 35, 40, 42, 50, 60];
+      const target = pick(targets);
       return {
         id: "roman_product",
         title: `Rule`,
@@ -143,8 +157,8 @@ export const RULE_FACTORIES = [
   },
   {
     id: "include_sponsor",
-    create: () => {
-      const sponsor = pick(SPONSORS);
+    create: (context) => {
+      const sponsor = pickAllowed(SPONSORS, context);
       return {
         id: "include_sponsor",
         title: `Rule`,
@@ -156,8 +170,11 @@ export const RULE_FACTORIES = [
   },
   {
     id: "include_element",
-    create: () => {
-      const el = pick(ELEMENTS);
+    create: (context) => {
+      const elements = context.ids.has("roman_product")
+        ? ELEMENTS.filter((symbol) => !/[IVXLCDM]/.test(symbol))
+        : ELEMENTS;
+      const el = pickAllowed(elements, context);
       return {
         id: "include_element",
         title: `Rule`,
@@ -189,8 +206,8 @@ export const RULE_FACTORIES = [
   },
   {
     id: "include_year",
-    create: () => {
-      const year = String(randomInt(1990, 2026));
+    create: (context) => {
+      const year = context.year;
       return {
         id: "include_year",
         title: `Rule`,
@@ -233,7 +250,7 @@ export const RULE_FACTORIES = [
   {
     id: "max_length",
     create: () => {
-      const n = randomInt(25, 40);
+      const n = randomInt(52, 65);
       return {
         id: "max_length",
         title: `Rule`,
@@ -279,21 +296,14 @@ export const RULE_FACTORIES = [
       id: "palindrome_part",
       title: `Rule`,
       description: "Your password must contain a 3-letter palindrome (e.g. aba).",
-      check: (pw) => {
-        const lower = pw.toLowerCase().replace(/[^a-z]/g, "");
-        for (let i = 0; i < lower.length - 2; i++) {
-          if (lower[i] === lower[i + 2] && lower[i] !== lower[i + 1]) return true;
-        }
-        return false;
-      },
+      check: (pw) => /([a-z])(?!\1)[a-z]\1/i.test(pw),
       unlockAfter: 3,
     }),
   },
   {
     id: "include_color",
-    create: () => {
-      const colors = ["red", "blue", "green", "yellow", "purple", "orange", "black", "white", "pink"];
-      const color = pick(colors);
+    create: (context) => {
+      const color = pickAllowed(COLORS, context);
       return {
         id: "include_color",
         title: `Rule`,
@@ -342,9 +352,8 @@ export const RULE_FACTORIES = [
   },
   {
     id: "include_day",
-    create: () => {
-      const days = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
-      const day = pick(days);
+    create: (context) => {
+      const day = pickAllowed(DAYS, context);
       return {
         id: "include_day",
         title: `Rule`,
@@ -366,15 +375,40 @@ export const RULE_FACTORIES = [
   },
 ];
 
+function shuffle(values) {
+  const result = [...values];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = randomInt(0, i);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function selectFactories(count) {
+  const excluded = Math.random() < 0.5 ? "length_even" : "odd_length";
+  return shuffle(RULE_FACTORIES.filter((factory) => factory.id !== excluded)).slice(0, count);
+}
+
+function createContext(factories) {
+  const ids = new Set(factories.map((factory) => factory.id));
+  const context = { ids, year: null };
+  if (ids.has("include_year")) {
+    const years = Array.from({ length: 37 }, (_, i) => String(1990 + i));
+    context.year = pickAllowed(years, context);
+  }
+  return context;
+}
+
 export function generateRuleSet(count = 12) {
-  const shuffled = [...RULE_FACTORIES].sort(() => Math.random() - 0.5);
-  const selected = shuffled.slice(0, Math.min(count, RULE_FACTORIES.length));
-  const rules = selected.map((factory, index) => {
-    const rule = factory.create();
-    rule.index = index + 1;
-    rule.title = `Rule ${index + 1}`;
-    rule.unlocked = index < 3;
-    return rule;
-  });
-  return rules;
+  const factories = selectFactories(count);
+  const context = createContext(factories);
+  return factories
+    .map((factory) => factory.create(context))
+    .sort((a, b) => a.unlockAfter - b.unlockAfter)
+    .map((rule, index) => ({
+      ...rule,
+      index: index + 1,
+      title: `Rule ${index + 1}`,
+      unlocked: index < 3,
+    }));
 }
