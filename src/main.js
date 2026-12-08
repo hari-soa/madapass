@@ -9,47 +9,43 @@ import { createGameState, updatePassword, resetGame } from "./rules/rule_engine.
 let state = createGameState();
 const app = document.querySelector("#app");
 
-function render() {
-  app.innerHTML = "";
-  const container = document.createElement("div");
-  container.className = APP_CONTAINER;
+const container = document.createElement("div");
+container.className = APP_CONTAINER;
 
-  container.appendChild(renderHeader());
+const subtitle = document.createElement("p");
+subtitle.className = APP_SUBTITLE;
+subtitle.textContent = "Create a password that satisfies every rule. Rules unlock as you progress.";
 
-  const subtitle = document.createElement("p");
-  subtitle.className = APP_SUBTITLE;
-  subtitle.textContent = "Create a password that satisfies every rule. Rules unlock as you progress.";
-  container.appendChild(subtitle);
+const { section: inputSection, input, lengthBadge } = renderPasswordInput(
+  state,
+  handlePasswordChange,
+  handleNewPassword
+);
 
-  const { section: inputSection, input, lengthBadge } = renderPasswordInput(
-    state,
-    handlePasswordChange,
-    handleNewPassword
-  );
-  container.appendChild(inputSection);
+const results = document.createElement("div");
 
-  const rulesList = renderRulesList(state);
-  container.appendChild(rulesList);
+container.append(renderHeader(), subtitle, inputSection, results);
+app.appendChild(container);
 
-  if (state.won) {
-    container.appendChild(renderWinBanner(state.password));
-  }
-
-  app.appendChild(container);
-
-  input.focus();
-  input.setSelectionRange(input.value.length, input.value.length);
+function renderResults() {
   lengthBadge.textContent = String(state.password.length);
+  results.replaceChildren(renderRulesList(state));
+  if (state.won) {
+    results.appendChild(renderWinBanner(state.password));
+  }
 }
 
 function handlePasswordChange(value) {
   updatePassword(state, value);
-  render();
+  renderResults();
 }
 
 function handleNewPassword() {
   state = resetGame();
-  render();
+  input.value = state.password;
+  renderResults();
+  input.focus();
 }
 
-render();
+renderResults();
+input.focus();
