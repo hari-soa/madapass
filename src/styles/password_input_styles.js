@@ -1,6 +1,11 @@
-export const PASSWORD_SECTION = "mb-8";
-export const PASSWORD_LABEL = "block text-sm font-medium text-stone-600 mb-2";
-export const PASSWORD_INPUT_WRAPPER = "relative";
-export const PASSWORD_INPUT = "w-full pl-4 pr-14 py-3 text-lg border-2 border-stone-300 rounded-lg focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-200 transition-colors bg-white shadow-sm";
-export const PASSWORD_LENGTH = "absolute right-3 top-1/2 -translate-y-1/2 text-sm text-stone-400 font-mono";
-export const NEW_PASSWORD_BUTTON = "mt-4 w-full py-2.5 px-4 bg-stone-800 hover:bg-stone-900 text-white font-medium rounded-lg transition-colors shadow";
+const PASSWORD_TEXT = "px-3 py-3 font-mono text-lg leading-7 whitespace-pre-wrap break-all";
+
+export const PASSWORD_SECTION = "mb-6";
+export const PASSWORD_LABEL = "block text-sm text-stone-600 mb-2";
+export const PASSWORD_ROW = "flex items-center gap-3";
+export const PASSWORD_EDITOR = "relative flex-1 min-w-0 bg-white border-2 border-stone-300 rounded-lg focus-within:border-amber-500";
+export const PASSWORD_MIRROR = `${PASSWORD_TEXT} pointer-events-none`;
+export const PASSWORD_INPUT = `${PASSWORD_TEXT} absolute inset-0 w-full h-full resize-none overflow-hidden bg-transparent text-transparent caret-stone-900 focus:outline-none`;
+export const PASSWORD_LENGTH = "w-8 text-sm text-stone-500 font-mono";
+export const PASSWORD_MARK = "bg-red-200";
+export const BOLD_BUTTON = "mt-2 px-3 py-1 text-sm font-bold bg-white border border-stone-300 rounded hover:bg-stone-100";
