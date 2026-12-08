@@ -1,0 +1,14 @@
+export const WIDGET_BUTTON = "px-3 py-1 bg-white border border-stone-300 rounded hover:bg-stone-100";
+export const CAPTCHA_WRAPPER = "flex items-center gap-2";
+export const CAPTCHA_IMAGE = "bg-stone-200 border border-stone-400 rounded select-none";
+export const PUZZLE_ROW = "flex justify-center gap-1 mb-1";
+export const PUZZLE_TILE = "w-9 h-9 flex items-center justify-center uppercase font-bold text-white rounded";
+export const PUZZLE_TILE_HIT = "bg-green-600";
+export const PUZZLE_TILE_NEAR = "bg-yellow-500";
+export const PUZZLE_TILE_MISS = "bg-stone-600";
+export const PUZZLE_FORM = "flex justify-center gap-2 mt-2";
+export const PUZZLE_INPUT = "w-28 px-2 py-1 border border-stone-300 rounded";
+export const CHESS_BOARD = "grid grid-cols-8 w-64 mx-auto border-4 border-stone-800";
+export const CHESS_LIGHT = "w-full aspect-square flex items-center justify-center text-2xl bg-amber-100";
+export const CHESS_DARK = "w-full aspect-square flex items-center justify-center text-2xl bg-amber-700";
+export const CHESS_CAPTION = "mt-2 text-center text-xs italic";
