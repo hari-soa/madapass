@@ -1,67 +1,61 @@
-import {
-  RULES_LIST,
-  RULE_ITEM,
-  RULE_ITEM_PASSED,
-  RULE_ITEM_FAILED,
-  RULE_ITEM_LOCKED,
-  RULE_ICON,
-  RULE_ICON_PASSED,
-  RULE_ICON_FAILED,
-  RULE_ICON_LOCKED,
-  RULE_CONTENT,
-  RULE_TITLE,
-  RULE_DESCRIPTION,
-} from "../styles.js";
+import { RULES_LIST, RULE_ITEM, RULE_ITEM_PASSED, RULE_ITEM_FAILED, RULE_HEADING, RULE_HEADING_PASSED, RULE_HEADING_FAILED, RULE_BODY, RULE_DESCRIPTION, RULE_EXTRA, BADGE, WIDGET_BUTTON } from "../styles.js";
 
-export function renderRulesList(state) {
-  const list = document.createElement("div");
-  list.className = RULES_LIST;
-  list.id = "rules-list";
+function createCard(rule, onInsert) {
+  const item = document.createElement("div");
+  const heading = document.createElement("div");
+  const body = document.createElement("div");
+  body.className = RULE_BODY;
+  const description = document.createElement("p");
+  description.className = RULE_DESCRIPTION;
+  description.textContent = rule.description;
+  body.appendChild(description);
 
-  state.rules.forEach((rule) => {
-    const item = document.createElement("div");
-    let itemClass = RULE_ITEM;
-    let iconClass = RULE_ICON;
-    let iconText = "";
-
-    if (!rule.unlocked) {
-      itemClass += " " + RULE_ITEM_LOCKED;
-      iconClass += " " + RULE_ICON_LOCKED;
-      iconText = "🔒";
-    } else if (rule.passed) {
-      itemClass += " " + RULE_ITEM_PASSED;
-      iconClass += " " + RULE_ICON_PASSED;
-      iconText = "✓";
-    } else {
-      itemClass += " " + RULE_ITEM_FAILED;
-      iconClass += " " + RULE_ICON_FAILED;
-      iconText = "✗";
-    }
-
-    item.className = itemClass;
-
-    const icon = document.createElement("div");
-    icon.className = iconClass;
-    icon.textContent = iconText;
-
-    const content = document.createElement("div");
-    content.className = RULE_CONTENT;
-
-    const title = document.createElement("div");
-    title.className = RULE_TITLE;
-    title.textContent = rule.title;
-
-    const desc = document.createElement("div");
-    desc.className = RULE_DESCRIPTION;
-    desc.textContent = rule.unlocked ? rule.description : "???";
-
-    content.appendChild(title);
-    content.appendChild(desc);
-
-    item.appendChild(icon);
-    item.appendChild(content);
-    list.appendChild(item);
+  const extras = document.createElement("div");
+  extras.className = RULE_EXTRA;
+  (rule.badges || []).forEach((name) => {
+    const badge = document.createElement("span");
+    badge.className = BADGE;
+    badge.textContent = name;
+    extras.appendChild(badge);
   });
+  (rule.inserts || []).forEach((symbol) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = WIDGET_BUTTON;
+    button.textContent = symbol;
+    button.addEventListener("click", () => onInsert(symbol));
+    extras.appendChild(button);
+  });
+  if (rule.widget) extras.appendChild(rule.widget);
+  if (extras.childElementCount > 0) body.appendChild(extras);
 
-  return list;
+  item.append(heading, body);
+  return { item, heading };
+}
+
+export function createRulesList(onInsert) {
+  const element = document.createElement("div");
+  element.className = RULES_LIST;
+  const cards = new Map();
+
+  function update(rules) {
+    rules.forEach((rule) => {
+      if (!cards.has(rule.number)) {
+        cards.set(rule.number, createCard(rule, onInsert));
+        element.appendChild(cards.get(rule.number).item);
+      }
+      const { item, heading } = cards.get(rule.number);
+      item.className = `${RULE_ITEM} ${rule.passed ? RULE_ITEM_PASSED : RULE_ITEM_FAILED}`;
+      item.style.order = String((rule.passed ? 1000 : 0) - rule.number);
+      heading.className = `${RULE_HEADING} ${rule.passed ? RULE_HEADING_PASSED : RULE_HEADING_FAILED}`;
+      heading.textContent = `${rule.passed ? "✓" : "✗"} Rule ${rule.number}`;
+    });
+  }
+
+  function reset() {
+    cards.clear();
+    element.replaceChildren();
+  }
+
+  return { element, update, reset };
 }
