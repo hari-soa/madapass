@@ -29,6 +29,7 @@ export function mountGame(root) {
   function stopGame() {
     if (!game) return;
     game.hazards.stop();
+    game.guide?.destroy();
     clearInterval(game.clock);
     game = null;
   }
@@ -60,7 +61,8 @@ export function mountGame(root) {
     }, 1000);
     game = current;
 
-    const guide = createGuidePanel(state.level);
+    const guide = createGuidePanel(state.level, () => current.input.input.focus());
+    current.guide = guide;
     const side = document.createElement("div");
     side.className = GAME_SIDE;
     side.append(current.statusBar.element, current.input.section, current.meter.element, current.banner, createFactCard());
@@ -73,7 +75,7 @@ export function mountGame(root) {
 
     container.replaceChildren(renderHeader(guide.toggle), guide.element, grid);
     refresh();
-    current.input.input.focus();
+    guide.open();
   }
 
   function applyPassword(password) {
