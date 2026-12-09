@@ -1,5 +1,5 @@
-export const WIN_BANNER = "mb-6 p-6 bg-amber-50 border-2 border-amber-400 rounded-xl text-center shadow-md";
-export const WIN_TITLE = "text-2xl font-bold text-amber-800 mb-2";
-export const WIN_TEXT = "text-amber-700";
-export const WIN_PASSWORD = "mt-3 font-mono break-all bg-white px-3 py-1 rounded border border-amber-200";
-export const PLAY_AGAIN_BUTTON = "mt-4 px-4 py-2 bg-stone-800 hover:bg-stone-900 text-white font-medium rounded-lg";
+export const WIN_BANNER = "mb-6 rounded-3xl border-4 border-forest bg-white p-6 text-center shadow-xl motion-safe:animate-rise";
+export const WIN_TITLE = "mb-2 text-2xl font-extrabold text-laterite";
+export const WIN_TEXT = "mt-2 text-sm";
+export const WIN_PASSWORD = "mt-3 break-all rounded-lg bg-sand px-3 py-2 font-mono text-stone-900";
+export const PLAY_AGAIN_BUTTON = "mt-4 rounded-full bg-laterite px-6 py-2 font-bold text-sand transition hover:scale-105";
