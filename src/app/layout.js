@@ -4,7 +4,13 @@ export const metadata = {
   title: "MadaPass",
   description: "Build a strong password while discovering Madagascar.",
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: {
+    icon: [
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/icons/icon-192.png?v=2", type: "image/png", sizes: "192x192" },
+    ],
+    apple: "/icons/apple-touch-icon.png?v=2",
+  },
   appleWebApp: { capable: true, title: "MadaPass", statusBarStyle: "default" },
 };
 
