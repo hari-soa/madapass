@@ -47,8 +47,8 @@ export function mountGame(root) {
     current.rules = createRulesList({
       onInsert: current.input.insert,
       onChange: () => refresh(),
-      onHint: () => {
-        state.hints += 1;
+      onHint: (cost) => {
+        state.hintCost += cost;
         refresh();
       },
     });
@@ -100,7 +100,7 @@ export function mountGame(root) {
     if (!finished && (state.won || state.lost)) {
       hazards.stop();
       if (state.won) {
-        state.score = computeScore(state.level.base, state.seconds, state.hints);
+        state.score = computeScore(state.level.base, state.seconds, state.hintCost);
         saveBest(state.level.id, state.score);
         launchConfetti();
       }
