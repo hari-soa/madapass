@@ -3,7 +3,6 @@ import { renderHeader } from "./sections/header.js";
 import { renderLevelMenu } from "./sections/level_menu.js";
 import { createGuidePanel } from "./sections/guide_panel.js";
 import { createBackdrop } from "./sections/backdrop.js";
-import { createFactCard } from "./sections/facts_panel.js";
 import { createStatusBar } from "./sections/status_bar.js";
 import { createStrengthMeter } from "./sections/strength_meter.js";
 import { renderPasswordInput } from "./sections/password_input.js";
@@ -65,7 +64,7 @@ export function mountGame(root) {
     current.guide = guide;
     const side = document.createElement("div");
     side.className = GAME_SIDE;
-    side.append(current.statusBar.element, current.input.section, current.meter.element, current.banner, createFactCard());
+    side.append(current.statusBar.element, current.input.section, current.meter.element, current.banner);
     const main = document.createElement("div");
     main.className = GAME_MAIN;
     main.appendChild(current.rules.element);
