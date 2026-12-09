@@ -3,7 +3,7 @@ import { splitCharacters } from "../utils/text_utils.js";
 
 export function createGameState(levelId) {
   const { level, rules } = generateGame(levelId);
-  return { level, rules, password: "", boldFlags: [], unlockedCount: 1, hints: 0, seconds: 0, score: 0, started: false, won: false, lost: false };
+  return { level, rules, password: "", boldFlags: [], unlockedCount: 1, hintCost: 0, seconds: 0, score: 0, started: false, won: false, lost: false };
 }
 
 export function updatePassword(state, password) {
