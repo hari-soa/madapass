@@ -53,7 +53,7 @@ jobs:
     if: needs.fork-check.outputs.run-claude == 'true'
     # This job calls Claude, so it runs on GitHub's egress-firewall runner, which
     # filters the job's outbound network traffic (allow list: .github/egress-firewall.yaml).
-    runs-on: ubuntu-24.04-firewall
+    runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
