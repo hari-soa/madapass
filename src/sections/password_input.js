@@ -1,53 +1,97 @@
-import {
-  PASSWORD_SECTION,
-  PASSWORD_LABEL,
-  PASSWORD_INPUT_WRAPPER,
-  PASSWORD_INPUT,
-  PASSWORD_LENGTH,
-  NEW_PASSWORD_BUTTON,
-} from "../styles.js";
+import { PASSWORD_SECTION, PASSWORD_LABEL, PASSWORD_ROW, PASSWORD_EDITOR, PASSWORD_MIRROR, PASSWORD_INPUT, PASSWORD_LENGTH, PASSWORD_MARK, BOLD_BUTTON } from "../styles.js";
+import { splitCharacters, findElements } from "../utils/text_utils.js";
 
-export function renderPasswordInput(state, onPasswordChange, onNewPassword) {
+function markedOffsets(password, failedIds) {
+  const offsets = new Set();
+  const addMatches = (pattern) => {
+    for (const match of password.matchAll(pattern)) {
+      for (let i = 0; i < match[0].length; i++) offsets.add(match.index + i);
+    }
+  };
+  if (failedIds.has("digit_sum")) addMatches(/\d/g);
+  if (failedIds.has("roman_product")) addMatches(/[IVXLCDM]/g);
+  if (failedIds.has("atomic_sum")) {
+    findElements(password).forEach(({ symbol, start }) => {
+      for (let i = 0; i < symbol.length; i++) offsets.add(start + i);
+    });
+  }
+  return offsets;
+}
+
+export function renderPasswordInput(onPasswordChange, onToggleBold) {
   const section = document.createElement("div");
   section.className = PASSWORD_SECTION;
 
   const label = document.createElement("label");
   label.className = PASSWORD_LABEL;
   label.textContent = "Please choose a password";
-  label.setAttribute("for", "password-field");
+  label.htmlFor = "password-field";
 
-  const wrapper = document.createElement("div");
-  wrapper.className = PASSWORD_INPUT_WRAPPER;
+  const row = document.createElement("div");
+  row.className = PASSWORD_ROW;
+  const editor = document.createElement("div");
+  editor.className = PASSWORD_EDITOR;
+  const mirror = document.createElement("div");
+  mirror.className = PASSWORD_MIRROR;
+  mirror.setAttribute("aria-hidden", "true");
 
-  const input = document.createElement("input");
+  const input = document.createElement("textarea");
   input.id = "password-field";
-  input.type = "text";
   input.className = PASSWORD_INPUT;
-  input.value = state.password;
-  input.placeholder = "Enter password...";
+  input.rows = 1;
   input.autocomplete = "off";
   input.spellcheck = false;
 
-  const lengthBadge = document.createElement("span");
-  lengthBadge.className = PASSWORD_LENGTH;
-  lengthBadge.textContent = String(state.password.length);
+  const length = document.createElement("span");
+  length.className = PASSWORD_LENGTH;
 
-  input.addEventListener("input", (e) => {
-    onPasswordChange(e.target.value);
+  const boldButton = document.createElement("button");
+  boldButton.type = "button";
+  boldButton.className = BOLD_BUTTON;
+  boldButton.textContent = "Bold";
+  boldButton.hidden = true;
+
+  input.addEventListener("input", () => onPasswordChange(input.value.replace(/\n/g, "")));
+  boldButton.addEventListener("click", () => {
+    onToggleBold(input.selectionStart, input.selectionEnd);
+    input.focus();
   });
 
-  wrapper.appendChild(input);
-  wrapper.appendChild(lengthBadge);
+  editor.append(mirror, input);
+  row.append(editor, length);
+  section.append(label, row, boldButton);
 
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = NEW_PASSWORD_BUTTON;
-  button.textContent = "New Password";
-  button.addEventListener("click", onNewPassword);
+  function insert(text) {
+    input.setRangeText(text, input.selectionStart, input.selectionEnd, "end");
+    onPasswordChange(input.value);
+    input.focus();
+  }
 
-  section.appendChild(label);
-  section.appendChild(wrapper);
-  section.appendChild(button);
+  function update(state, failedIds, showBold) {
+    if (input.value !== state.password) {
+      const caret = input.selectionStart;
+      input.value = state.password;
+      input.setSelectionRange(caret, caret);
+    }
+    input.readOnly = state.lost;
+    boldButton.hidden = !showBold;
 
-  return { section, input, lengthBadge };
+    const marks = markedOffsets(state.password, failedIds);
+    let offset = 0;
+    const characters = splitCharacters(state.password);
+    mirror.replaceChildren(
+      ...characters.map((character, i) => {
+        const span = document.createElement("span");
+        span.textContent = character;
+        if (state.boldFlags[i]) span.style.fontWeight = "700";
+        if (marks.has(offset)) span.className = PASSWORD_MARK;
+        offset += character.length;
+        return span;
+      }),
+      "​"
+    );
+    length.textContent = String(characters.length);
+  }
+
+  return { section, input, insert, update };
 }
