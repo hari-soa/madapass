@@ -42,13 +42,13 @@ export const PUZZLE_RULES = [
   () => {
     const word = pick(ISLAND_WORDS);
     const shift = randomInt(1, 5);
-    return hiddenWord(word, `Secret code: every letter of "${shiftWord(word, shift)}" was moved ${shift} step${shift > 1 ? "s" : ""} forward in the alphabet. Include the original word.`);
+    return hiddenWord(word, `Secret code: every letter of "${shiftWord(word, shift)}" was moved ${shift} step${shift > 1 ? "s" : ""} forward in the alphabet. Include the original Malagasy word or place name.`);
   },
   () => {
     const word = pick(ISLAND_WORDS);
     let scrambled = word;
     while (scrambled === word) scrambled = shuffle([...word]).join("");
-    return hiddenWord(word, `Unscramble this island word: "${scrambled}".`);
+    return hiddenWord(word, `Unscramble this Malagasy word or place name: "${scrambled}".`);
   },
   () => {
     const word = pick(ISLAND_WORDS);
