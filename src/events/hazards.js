@@ -1,12 +1,14 @@
 import { splitCharacters } from "../utils/text_utils.js";
+import { pick } from "../utils/random_utils.js";
 
 const FIRE_DELAY = 1500;
 const MEAL_DELAY = 20000;
-const PROTECTED = ["🥚", "🐔", "🔥"];
+const PROTECTED = ["🐒", "🔥"];
 
 export function createHazards(getState, applyPassword) {
   let fireTimer = null;
   let mealTimer = null;
+  const burnable = (character) => !PROTECTED.includes(character);
 
   function burnAt(characters, index) {
     characters[index] = "🔥";
@@ -15,27 +17,26 @@ export function createHazards(getState, applyPassword) {
 
   function spreadFire() {
     const characters = splitCharacters(getState().password);
-    const target = characters.findIndex((character, i) => !PROTECTED.includes(character) && (characters[i - 1] === "🔥" || characters[i + 1] === "🔥"));
     if (!characters.includes("🔥")) {
       clearInterval(fireTimer);
-    } else if (target !== -1) {
-      burnAt(characters, target);
+      return;
     }
+    const target = characters.findIndex((character, i) => burnable(character) && (characters[i - 1] === "🔥" || characters[i + 1] === "🔥"));
+    if (target !== -1) burnAt(characters, target);
   }
 
   function startFire() {
     const characters = splitCharacters(getState().password);
-    const candidates = characters.map((character, i) => i).filter((i) => !PROTECTED.includes(characters[i]));
+    const candidates = characters.map((_, i) => i).filter((i) => burnable(characters[i]));
     if (candidates.length === 0) return;
-    burnAt(characters, candidates[Math.floor(Math.random() * candidates.length)]);
+    burnAt(characters, pick(candidates));
     fireTimer = setInterval(spreadFire, FIRE_DELAY);
   }
 
-  function hatch() {
-    applyPassword(getState().password.replace("🥚", "🐔"));
+  function startMeals() {
     mealTimer = setInterval(() => {
-      const { password, won, lost } = getState();
-      if (!won && !lost && password.includes("🐛")) applyPassword(password.replace("🐛", ""));
+      const { password } = getState();
+      if (password.includes("🍌")) applyPassword(password.replace("🍌", ""));
     }, MEAL_DELAY);
   }
 
@@ -44,5 +45,5 @@ export function createHazards(getState, applyPassword) {
     clearInterval(mealTimer);
   }
 
-  return { startFire, hatch, stop };
+  return { startFire, startMeals, stop };
 }
