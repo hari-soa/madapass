@@ -28,7 +28,7 @@ export function createStatusBar(onQuit) {
     const passed = state.rules.filter((rule) => rule.passed).length;
     rules.textContent = `${state.level.icon} ${passed}/${state.rules.length}`;
     time.textContent = `⏱ ${formatTime(state.seconds)}`;
-    score.textContent = `★ ${state.won ? state.score : computeScore(state.level.base, state.seconds, state.hints)}`;
+    score.textContent = `★ ${state.won ? state.score : computeScore(state.level.base, state.seconds, state.hintCost)}`;
     fill.style.width = `${(passed / state.rules.length) * 100}%`;
   }
 
