@@ -1,15 +1,9 @@
-import { createRules } from "./rule_catalog.js";
+import { generateGame } from "./rule_generator.js";
 import { splitCharacters } from "../utils/text_utils.js";
 
-export function createGameState(onChange) {
-  return {
-    rules: createRules(onChange),
-    password: "",
-    boldFlags: [],
-    unlockedCount: 1,
-    won: false,
-    lost: false,
-  };
+export function createGameState(levelId) {
+  const { level, rules } = generateGame(levelId);
+  return { level, rules, password: "", boldFlags: [], unlockedCount: 1, hints: 0, seconds: 0, score: 0, started: false, won: false, lost: false };
 }
 
 export function updatePassword(state, password) {
@@ -22,6 +16,7 @@ export function updatePassword(state, password) {
   const inserted = Array(after.length - start - end).fill(false);
   state.boldFlags = [...state.boldFlags.slice(0, start), ...inserted, ...state.boldFlags.slice(before.length - end)];
   state.password = password;
+  state.started = state.started || password !== "";
 }
 
 export function toggleBold(state, from, to) {
@@ -38,15 +33,14 @@ export function toggleBold(state, from, to) {
 }
 
 export function evaluateRules(state) {
-  const bold = [...state.boldFlags];
-  bold.characters = splitCharacters(state.password);
-  const check = (rule) => {
-    rule.passed = rule.check(state.password, bold);
-    return rule.passed;
-  };
-
+  const bold = { characters: splitCharacters(state.password), flags: state.boldFlags };
   const unlocked = state.rules.slice(0, state.unlockedCount);
-  const allPassed = unlocked.map(check).every(Boolean);
+  const allPassed = unlocked
+    .map((rule) => {
+      rule.passed = rule.check(state.password, bold);
+      return rule.passed;
+    })
+    .every(Boolean);
 
   if (allPassed && state.unlockedCount < state.rules.length) {
     state.unlockedCount += 1;
