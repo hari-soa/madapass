@@ -24,7 +24,7 @@ export function renderPasswordInput(onPasswordChange, onToggleBold) {
 
   const label = document.createElement("label");
   label.className = PASSWORD_LABEL;
-  label.textContent = "Please choose a password";
+  label.textContent = "Create your password";
   label.htmlFor = "password-field";
 
   const row = document.createElement("div");
@@ -52,6 +52,9 @@ export function renderPasswordInput(onPasswordChange, onToggleBold) {
   boldButton.hidden = true;
 
   input.addEventListener("input", () => onPasswordChange(input.value.replace(/\n/g, "")));
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") event.preventDefault();
+  });
   boldButton.addEventListener("click", () => {
     onToggleBold(input.selectionStart, input.selectionEnd);
     input.focus();
@@ -73,7 +76,7 @@ export function renderPasswordInput(onPasswordChange, onToggleBold) {
       input.value = state.password;
       input.setSelectionRange(caret, caret);
     }
-    input.readOnly = state.lost;
+    input.readOnly = state.lost || state.won;
     boldButton.hidden = !showBold;
 
     const marks = markedOffsets(state.password, failedIds);
