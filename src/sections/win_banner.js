@@ -1,20 +1,29 @@
-import { WIN_BANNER, WIN_TITLE, WIN_TEXT, WIN_PASSWORD } from "../styles.js";
+import { WIN_BANNER, WIN_TITLE, WIN_TEXT, WIN_PASSWORD, PLAY_AGAIN_BUTTON } from "../styles.js";
 
-export function renderWinBanner(password) {
+export function renderEndBanner({ won, password }, onRestart) {
   const banner = document.createElement("div");
   banner.className = WIN_BANNER;
-  banner.innerHTML = `
-    <div class="${WIN_TITLE}">You did it!</div>
-    <div class="${WIN_TEXT}">Your password satisfies every rule.</div>
-    <div class="${WIN_PASSWORD}">${escapeHtml(password)}</div>
-  `;
-  return banner;
-}
 
-function escapeHtml(str) {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+  const title = document.createElement("div");
+  title.className = WIN_TITLE;
+  title.textContent = won ? "You did it!" : "Game over";
+  const text = document.createElement("div");
+  text.className = WIN_TEXT;
+  text.textContent = won ? "Your password satisfies every rule." : "You lost your egg.";
+  banner.append(title, text);
+
+  if (won) {
+    const result = document.createElement("div");
+    result.className = WIN_PASSWORD;
+    result.textContent = password;
+    banner.appendChild(result);
+  }
+
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = PLAY_AGAIN_BUTTON;
+  button.textContent = "Play again";
+  button.addEventListener("click", onRestart);
+  banner.appendChild(button);
+  return banner;
 }
