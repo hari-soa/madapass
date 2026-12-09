@@ -1,13 +1,16 @@
 # Password Game
 
-A browser puzzle game where you build a password that satisfies a growing list of rules. Each new rule appears once all the previous ones pass.
+A browser puzzle game where you build a strong password while discovering Madagascar. Each new rule appears once all the previous ones pass.
 
 ## Features
 
-- 23 rules revealed one at a time, with failing rules shown first
-- CAPTCHA, daily word, country, moon phase and chess puzzles
-- Roman numeral and periodic table math
-- Bold formatting, a spreading fire and a chick to protect and feed
+- Three levels: Easy (8 rules), Normal (15 rules) and Hard (23 rules)
+- Rules drawn at random from templates, so each game is different
+- Madagascar animals, places, culture and vocabulary
+- Rebus, secret codes, anagrams, colors, chess and more
+- A strength meter with a rough crack time estimate and safety tips
+- Timer, score, paid hints and best score saved in the browser
+- A baby lemur to protect and feed, and a bushfire to put out
 
 ## Tech stack
 
@@ -40,12 +43,12 @@ Open the local URL printed in the terminal.
 
 ```
 src/
-├── data/       puzzle and periodic table data
-├── events/     timed events
-├── rules/      rule catalog and engine
+├── data/       Madagascar, puzzle and element data
+├── events/     timed events and effects
+├── rules/      rule templates, generator and engine
 ├── sections/   page sections
 ├── styles/     Tailwind class constants
-├── utils/      text helpers
+├── utils/      text, random, strength and score helpers
 ├── widgets/    interactive puzzles
 ├── main.js     application entry
 └── styles.js   style exports
