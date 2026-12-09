@@ -1,16 +1,16 @@
 export const ANIMALS = [
-  { word: "indri", clue: "I am the largest living lemur and my song carries through the forest." },
-  { word: "sifaka", clue: "I am a lemur that seems to dance sideways when I cross open ground." },
-  { word: "fossa", clue: "I am a cat-like hunter and the main predator of lemurs." },
-  { word: "ayeaye", clue: "I am a night lemur that taps on wood to find grubs." },
-  { word: "tenrec", clue: "I am a small mammal and some of my cousins look like hedgehogs." },
-  { word: "chameleon", clue: "My eyes move separately and my skin changes color." },
-  { word: "zebu", clue: "I am the humped cattle at the heart of rural life." },
-  { word: "tortoise", clue: "My radiated cousin carries yellow star patterns on a dome." },
-  { word: "gecko", clue: "My leaf-tailed cousin disappears against bark." },
-  { word: "whale", clue: "My humpback family visits the waters of Sainte Marie." },
-  { word: "vontsira", clue: "I am the Malagasy name of a ring-tailed forest carnivore." },
-  { word: "lemur", clue: "My whole family lives wild only on this island and nearby." },
+  { word: "babakoto", english: "indri", clue: "I am the largest living lemur and my song carries through the forest." },
+  { word: "sifaka", english: "sifaka", clue: "I am a lemur that seems to dance sideways when I cross open ground." },
+  { word: "fosa", english: "fossa", clue: "I am a cat-like hunter and the main predator of lemurs." },
+  { word: "aiay", english: "aye-aye", clue: "I am a night lemur that taps on wood to find grubs." },
+  { word: "trandraka", english: "common tenrec", clue: "I am a small tailless mammal that digs for insects and can have huge litters." },
+  { word: "tanalahy", english: "chameleon", clue: "My eyes move separately and my skin changes color." },
+  { word: "omby", english: "zebu", clue: "I am the humped cattle at the heart of rural life." },
+  { word: "sokatra", english: "tortoise", clue: "I carry my house on my back and walk very slowly." },
+  { word: "voay", english: "crocodile", clue: "I wait in rivers and lakes with only my eyes above the water." },
+  { word: "trozona", english: "whale", clue: "My humpback family visits the waters of Nosy Boraha." },
+  { word: "vontsira", english: "ring-tailed mongoose", clue: "I am a small reddish forest carnivore with a striped tail." },
+  { word: "maki", english: "ring-tailed lemur", clue: "I am the lemur with a black and white ringed tail." },
 ];
 
 export const PLACES = [
@@ -32,15 +32,15 @@ export const CULTURE = [
   { word: "ariary", clue: "the national currency" },
   { word: "lamba", clue: "the traditional woven cloth" },
   { word: "valiha", clue: "the bamboo tube zither" },
-  { word: "ravinala", clue: "the Malagasy name of the traveller's tree" },
-  { word: "vanilla", clue: "the fragrant pod that is a famous export" },
+  { word: "ravinala", clue: "the traveller's tree" },
+  { word: "lavanila", clue: "the fragrant pod that is a famous export" },
   { word: "romazava", clue: "the meat and leafy greens stew often called the national dish" },
   { word: "ravitoto", clue: "the dish made of pounded cassava leaves" },
   { word: "famadihana", clue: "the ceremony known as the turning of the bones" },
   { word: "hiragasy", clue: "the performance mixing song, dance and speeches" },
   { word: "fanorona", clue: "the traditional strategy board game" },
   { word: "salegy", clue: "the fast dance music from the north and west" },
-  { word: "rova", clue: "the Malagasy word for a royal palace compound" },
+  { word: "rova", clue: "a royal palace compound" },
 ];
 
 export const VOCABULARY = [
