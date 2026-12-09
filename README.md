@@ -1,4 +1,4 @@
-# Password Game
+# MadaPass
 
 A browser puzzle game where you build a strong password while discovering Madagascar. Each new rule appears once all the previous ones pass.
 
