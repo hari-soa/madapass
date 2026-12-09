@@ -3,7 +3,6 @@ export const GAME_SIDE = "lg:sticky lg:top-6 lg:col-span-2";
 export const GAME_MAIN = "lg:col-span-3";
 export const FACT_ROW = "mt-6 grid gap-4 lg:mt-8 lg:grid-cols-3 lg:gap-8";
 export const FACT_CARD = "flex items-center gap-4 rounded-2xl p-4 text-sand lg:p-5 shadow-lg motion-safe:animate-rise";
-export const FACT_CARD_SIDE = "my-6 lg:mb-0";
 export const FACT_ICON = "text-4xl";
 export const FACT_TEXT = "text-sm font-semibold leading-snug";
 export const FACT_COLORS = ["bg-forest", "bg-ocean", "bg-laterite"];
