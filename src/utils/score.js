@@ -1,8 +1,9 @@
-const HINT_COST = 100;
+export const LETTER_HINT_COST = 50;
+export const ANSWER_HINT_COST = 200;
 const STORAGE_PREFIX = "password_game_best_";
 
-export function computeScore(base, seconds, hints) {
-  return Math.max(0, base - seconds - hints * HINT_COST);
+export function computeScore(base, seconds, hintCost) {
+  return Math.max(0, base - seconds - hintCost);
 }
 
 export function readBest(levelId) {
