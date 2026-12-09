@@ -1,9 +1,4 @@
-import { SECRET_WORDS } from "../data/puzzles.js";
 import { PUZZLE_ROW, PUZZLE_TILE, PUZZLE_TILE_HIT, PUZZLE_TILE_NEAR, PUZZLE_TILE_MISS, PUZZLE_FORM, PUZZLE_INPUT, WIDGET_BUTTON } from "../styles.js";
-
-export function todaysWord(date = new Date()) {
-  return SECRET_WORDS[Math.floor(date.getTime() / 86400000) % SECRET_WORDS.length];
-}
 
 function scoreGuess(guess, answer) {
   const remaining = [...answer];
