@@ -16,6 +16,7 @@ export function createHazards(getState, applyPassword) {
   }
 
   function spreadFire() {
+    if (document.hidden) return;
     const characters = splitCharacters(getState().password);
     if (!characters.includes("🔥")) {
       clearInterval(fireTimer);
@@ -35,6 +36,7 @@ export function createHazards(getState, applyPassword) {
 
   function startMeals() {
     mealTimer = setInterval(() => {
+      if (document.hidden) return;
       const { password } = getState();
       if (password.includes("🍌")) applyPassword(password.replace("🍌", ""));
     }, MEAL_DELAY);
