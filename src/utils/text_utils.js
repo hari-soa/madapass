@@ -67,3 +67,7 @@ export function moonPhaseEmoji(date) {
 }
 
 export const MOON_EMOJIS = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+
+export function lettersOnly(text) {
+  return text.toLowerCase().replace(/[^a-z]/g, "");
+}
