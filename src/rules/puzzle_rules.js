@@ -9,7 +9,7 @@ const CAPTCHA_LETTERS = "abdefghkmnprtwy";
 const firstLetterHint = (word) => `It has ${word.length} letters and starts with "${word[0]}".`;
 
 function hiddenWord(word, description) {
-  return { description, hint: firstLetterHint(word), sample: word, check: (text) => lettersOnly(text).includes(word) };
+  return { description, hint: firstLetterHint(word), answer: word, sample: word, check: (text) => lettersOnly(text).includes(word) };
 }
 
 function shiftWord(word, shift) {
@@ -53,7 +53,7 @@ export const PUZZLE_RULES = [
   () => {
     const word = pick(ISLAND_WORDS);
     const reversed = [...word].reverse().join("");
-    return { description: `Mirror: write "${word}" backwards.`, hint: `It starts with "${reversed.slice(0, 2)}".`, sample: reversed, check: (text) => text.toLowerCase().includes(reversed) };
+    return { description: `Mirror: write "${word}" backwards.`, hint: `It starts with "${reversed.slice(0, 2)}".`, answer: reversed, sample: reversed, check: (text) => text.toLowerCase().includes(reversed) };
   },
   () => {
     const [code, name] = pick(COLORS);
@@ -63,15 +63,16 @@ export const PUZZLE_RULES = [
     const a = randomInt(11, 49);
     const b = randomInt(3, 9);
     const result = String(a * b);
-    return { description: `Quick math: include the result of ${a} × ${b}.`, hint: `The result ends with ${result.slice(-1)}.`, sample: result, check: (text) => text.includes(result) };
+    return { description: `Quick math: include the result of ${a} × ${b}.`, hint: `The result ends with ${result.slice(-1)}.`, answer: result, sample: result, check: (text) => text.includes(result) };
   },
-  () => ({ description: "Include a month of the year.", hint: "For example, the sixth one.", sample: pick(MONTHS), check: (text) => MONTHS.some((month) => text.toLowerCase().includes(month)) }),
-  () => ({ description: "Include a leap year.", hint: "Leap years usually divide by 4.", sample: pick(["2012", "2016", "2024", "2028"]), check: includesLeapYear }),
-  () => ({ description: "Include a two-letter symbol from the periodic table.", hint: "Helium is one.", sample: "He", check: (text) => findElements(text).some((element) => element.symbol.length === 2) }),
+  () => ({ description: "Include a month of the year.", hint: "For example, the sixth one.", answer: MONTHS[5], sample: pick(MONTHS), check: (text) => MONTHS.some((month) => text.toLowerCase().includes(month)) }),
+  () => ({ description: "Include a leap year.", hint: "Leap years usually divide by 4.", answer: "2024", sample: pick(["2012", "2016", "2024", "2028"]), check: includesLeapYear }),
+  () => ({ description: "Include a two-letter symbol from the periodic table.", hint: "Helium is one.", answer: "He", sample: "He", check: (text) => findElements(text).some((element) => element.symbol.length === 2) }),
   () => ({
     description: "Include the current phase of the moon as an emoji.",
     hint: `Today it is ${moonPhaseEmoji(new Date())}.`,
     inserts: MOON_EMOJIS,
+    answer: moonPhaseEmoji(new Date()),
     sample: moonPhaseEmoji(new Date()),
     check: (text) => text.includes(moonPhaseEmoji(new Date())),
   }),
@@ -82,6 +83,6 @@ export const PUZZLE_RULES = [
   },
   () => {
     const { placement, answer } = pick(CHESS_PUZZLES);
-    return { description: "Include the winning move in algebraic chess notation.", widget: "chess", placement, hint: `Move the piece written "${answer[0]}".`, sample: answer, check: (text) => text.includes(answer) };
+    return { description: "Include the winning move in algebraic chess notation.", widget: "chess", placement, hint: `Move the piece written "${answer[0]}".`, answer, sample: answer, check: (text) => text.includes(answer) };
   },
 ];
