@@ -1,0 +1,16 @@
+export const GAME_GRID = "lg:grid lg:grid-cols-5 lg:items-start lg:gap-8";
+export const GAME_SIDE = "lg:sticky lg:top-6 lg:col-span-2";
+export const GAME_MAIN = "lg:col-span-3";
+export const FACT_ROW = "mt-8 hidden gap-8 lg:grid lg:grid-cols-3";
+export const FACT_CARD = "flex items-center gap-4 rounded-2xl p-5 text-sand shadow-lg motion-safe:animate-rise";
+export const FACT_CARD_SIDE = "mt-6 hidden lg:[@media(min-height:820px)]:flex";
+export const FACT_ICON = "text-4xl";
+export const FACT_TEXT = "text-sm font-semibold leading-snug";
+export const FACT_COLORS = ["bg-forest", "bg-ocean", "bg-laterite"];
+export const BACKDROP = "pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden lg:block";
+export const BACKDROP_BLOB_FOREST = "absolute -left-40 -top-40 h-[32rem] w-[32rem] rounded-full bg-forest/15 blur-3xl";
+export const BACKDROP_BLOB_OCEAN = "absolute -right-40 top-1/3 h-[34rem] w-[34rem] rounded-full bg-ocean/15 blur-3xl";
+export const BACKDROP_BLOB_LATERITE = "absolute -bottom-48 left-1/4 h-[30rem] w-[30rem] rounded-full bg-laterite/15 blur-3xl";
+export const BACKDROP_TREE_LEFT = "absolute -bottom-2 left-4 h-72 w-60 text-forest/25";
+export const BACKDROP_TREE_RIGHT = "absolute -bottom-2 right-8 h-96 w-80 text-forest/25";
+export const BACKDROP_ICON = "absolute text-5xl opacity-30 motion-safe:animate-float";
