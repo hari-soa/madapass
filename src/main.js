@@ -1,51 +1,64 @@
 import "./index.css";
-import { APP_CONTAINER, APP_SUBTITLE } from "./styles.js";
+import { APP_CONTAINER } from "./styles.js";
 import { renderHeader } from "./sections/header.js";
 import { renderPasswordInput } from "./sections/password_input.js";
-import { renderRulesList } from "./sections/rules_list.js";
-import { renderWinBanner } from "./sections/win_banner.js";
-import { createGameState, updatePassword, resetGame } from "./rules/rule_engine.js";
+import { createRulesList } from "./sections/rules_list.js";
+import { renderEndBanner } from "./sections/win_banner.js";
+import { createGameState, updatePassword, toggleBold, evaluateRules } from "./rules/rule_engine.js";
+import { createHazards } from "./events/hazards.js";
 
-let state = createGameState();
-const app = document.querySelector("#app");
+let state = createGameState(refresh);
+const hazards = createHazards(() => state, applyPassword);
+const passwordInput = renderPasswordInput(applyPassword, applyBold);
+const rulesList = createRulesList(passwordInput.insert);
+const banner = document.createElement("div");
 
-const container = document.createElement("div");
+const container = document.createElement("main");
 container.className = APP_CONTAINER;
+container.append(renderHeader(), passwordInput.section, banner, rulesList.element);
+document.querySelector("#app").appendChild(container);
 
-const subtitle = document.createElement("p");
-subtitle.className = APP_SUBTITLE;
-subtitle.textContent = "Create a password that satisfies every rule. Rules unlock as you progress.";
+function applyPassword(password) {
+  if (state.lost) return;
+  updatePassword(state, password);
+  refresh();
+}
 
-const { section: inputSection, input, lengthBadge } = renderPasswordInput(
-  state,
-  handlePasswordChange,
-  handleNewPassword
-);
+function applyBold(from, to) {
+  toggleBold(state, from, to);
+  refresh();
+}
 
-const results = document.createElement("div");
+function refresh() {
+  const egg = state.rules.find((rule) => rule.id === "egg");
+  const hadEgg = egg.passed;
+  const started = state.password !== "" || state.unlockedCount > 1;
+  const unlockedRule = started && !state.lost ? evaluateRules(state) : null;
+  state.lost = state.lost || (hadEgg && !egg.passed);
 
-container.append(renderHeader(), subtitle, inputSection, results);
-app.appendChild(container);
+  const unlocked = started ? state.rules.slice(0, state.unlockedCount) : [];
+  const failedIds = new Set(unlocked.filter((rule) => !rule.passed).map((rule) => rule.id));
+  const showBold = unlocked.some((rule) => rule.id === "bold_vowels");
 
-function renderResults() {
-  lengthBadge.textContent = String(state.password.length);
-  results.replaceChildren(renderRulesList(state));
-  if (state.won) {
-    results.appendChild(renderWinBanner(state.password));
+  passwordInput.update(state, failedIds, showBold);
+  rulesList.update(unlocked);
+  banner.replaceChildren(...(state.won || state.lost ? [renderEndBanner(state, restart)] : []));
+  if (state.won || state.lost) hazards.stop();
+
+  if (unlockedRule) {
+    if (unlockedRule.id === "fire") hazards.startFire();
+    if (unlockedRule.id === "chicken") hazards.hatch();
+    refresh();
   }
 }
 
-function handlePasswordChange(value) {
-  updatePassword(state, value);
-  renderResults();
+function restart() {
+  hazards.stop();
+  state = createGameState(refresh);
+  rulesList.reset();
+  refresh();
+  passwordInput.input.focus();
 }
 
-function handleNewPassword() {
-  state = resetGame();
-  input.value = state.password;
-  renderResults();
-  input.focus();
-}
-
-renderResults();
-input.focus();
+refresh();
+passwordInput.input.focus();
