@@ -6,7 +6,7 @@ export const GUIDES = {
       "Red cards are rules you still have to fix. Green cards are done, but keep them green: your earlier answers must stay in the password.",
       "Riddles about Madagascar are answered in Malagasy. You can spot them: the card says Malagasy or asks for a Malagasy name or word. Write the answer anywhere in your password.",
       "Word riddles ignore capitals, spaces and symbols between letters, so Baba-Koto works as well as babakoto.",
-      "Stuck? Press Hint (−100) on a card for a clue such as the first letter. Your score is the level points minus the seconds you took and the hints you used.",
+      "Stuck? Tap the 💡 on a card: a letter costs 50 points and the full answer 200. Your score is the level points minus the seconds you took and the points spent on hints.",
       "The timer starts with your first key and pauses when you leave the tab.",
     ],
   },
@@ -18,7 +18,7 @@ export const GUIDES = {
       "Number rules show your current total under the card. Change your digits until it matches the target, remembering that digits inside your other answers count too.",
       "A traitor rule bans one letter in your whole password. Every answer you need avoids it, so remove it from the extra text you added.",
       "Safety rules teach real habits. When one turns green, a 💡 tip explains why it matters.",
-      "Hints cost 100 points, and the timer pauses when you leave the tab.",
+      "Tap 💡 for a hint: a letter costs 50 points, the full answer 200. The timer pauses when you leave the tab.",
     ],
   },
   hard: {
@@ -29,7 +29,7 @@ export const GUIDES = {
       "Roman and atomic rules read capital letters: I, V, X, L, C, D, M are Roman numerals that get multiplied, and symbols like He or Fe add their atomic numbers. A red highlight shows the characters involved.",
       "Your baby lemur 🐒 must never leave the password, or the game is over. It also eats a banana 🍌 every 20 seconds, so keep at least three. The emoji buttons on the cards insert them.",
       "A bushfire 🔥 spreads to neighbouring characters. Delete the flames fast. Your lemur never burns.",
-      "To make vowels bold, select text and press Bold. Letters you type later are not bold. Hints cost 100 points, and the timer and the lemur's meals pause when you leave the tab.",
+      "To make vowels bold, select text and press Bold. Letters you type later are not bold. A hint costs 50 points for a letter or 200 for the full answer, and the timer and the lemur's meals pause when you leave the tab.",
     ],
   },
 };
