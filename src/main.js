@@ -1,64 +1,104 @@
 import "./index.css";
 import { APP_CONTAINER } from "./styles.js";
 import { renderHeader } from "./sections/header.js";
+import { renderLevelMenu } from "./sections/level_menu.js";
+import { createStatusBar } from "./sections/status_bar.js";
+import { createStrengthMeter } from "./sections/strength_meter.js";
 import { renderPasswordInput } from "./sections/password_input.js";
 import { createRulesList } from "./sections/rules_list.js";
 import { renderEndBanner } from "./sections/win_banner.js";
 import { createGameState, updatePassword, toggleBold, evaluateRules } from "./rules/rule_engine.js";
 import { createHazards } from "./events/hazards.js";
-
-let state = createGameState(refresh);
-const hazards = createHazards(() => state, applyPassword);
-const passwordInput = renderPasswordInput(applyPassword, applyBold);
-const rulesList = createRulesList(passwordInput.insert);
-const banner = document.createElement("div");
+import { launchConfetti } from "./events/confetti.js";
+import { computeScore, saveBest } from "./utils/score.js";
 
 const container = document.createElement("main");
 container.className = APP_CONTAINER;
-container.append(renderHeader(), passwordInput.section, banner, rulesList.element);
 document.querySelector("#app").appendChild(container);
 
-function applyPassword(password) {
-  if (state.lost) return;
-  updatePassword(state, password);
-  refresh();
+let game = null;
+
+function showMenu() {
+  stopGame();
+  container.replaceChildren(renderHeader(), renderLevelMenu(startGame));
 }
 
-function applyBold(from, to) {
-  toggleBold(state, from, to);
+function stopGame() {
+  if (!game) return;
+  game.hazards.stop();
+  clearInterval(game.clock);
+  game = null;
+}
+
+function startGame(levelId) {
+  stopGame();
+  const state = createGameState(levelId);
+  const current = { state };
+  current.hazards = createHazards(() => state, applyPassword);
+  current.statusBar = createStatusBar(showMenu);
+  current.meter = createStrengthMeter();
+  current.input = renderPasswordInput(applyPassword, (from, to) => {
+    toggleBold(state, from, to);
+    refresh();
+  });
+  current.rules = createRulesList({
+    onInsert: current.input.insert,
+    onChange: () => refresh(),
+    onHint: () => {
+      state.hints += 1;
+      refresh();
+    },
+  });
+  current.banner = document.createElement("div");
+  current.clock = setInterval(() => {
+    if (!state.started || state.won || state.lost) return;
+    state.seconds += 1;
+    current.statusBar.update(state);
+  }, 1000);
+  game = current;
+
+  container.replaceChildren(renderHeader(), current.statusBar.element, current.input.section, current.meter.element, current.banner, current.rules.element);
+  refresh();
+  current.input.input.focus();
+}
+
+function applyPassword(password) {
+  if (!game || game.state.won || game.state.lost) return;
+  updatePassword(game.state, password);
   refresh();
 }
 
 function refresh() {
-  const egg = state.rules.find((rule) => rule.id === "egg");
-  const hadEgg = egg.passed;
-  const started = state.password !== "" || state.unlockedCount > 1;
-  const unlockedRule = started && !state.lost ? evaluateRules(state) : null;
-  state.lost = state.lost || (hadEgg && !egg.passed);
+  const { state, hazards, statusBar, meter, input, rules, banner } = game;
+  const finished = state.won || state.lost;
+  const lemur = state.rules.find((rule) => rule.id === "lemur");
+  const hadLemur = Boolean(lemur && lemur.passed);
+  const unlockedRule = state.started && !finished ? evaluateRules(state) : null;
+  state.lost = state.lost || (hadLemur && !lemur.passed);
 
-  const unlocked = started ? state.rules.slice(0, state.unlockedCount) : [];
-  const failedIds = new Set(unlocked.filter((rule) => !rule.passed).map((rule) => rule.id));
-  const showBold = unlocked.some((rule) => rule.id === "bold_vowels");
+  const visible = state.started ? state.rules.slice(0, state.unlockedCount) : [];
+  const failedIds = new Set(visible.filter((rule) => !rule.passed).map((rule) => rule.id));
+  input.update(state, failedIds, visible.some((rule) => rule.id === "bold_vowels"));
+  meter.update(state.password);
+  rules.update(visible, state.password);
 
-  passwordInput.update(state, failedIds, showBold);
-  rulesList.update(unlocked);
-  banner.replaceChildren(...(state.won || state.lost ? [renderEndBanner(state, restart)] : []));
-  if (state.won || state.lost) hazards.stop();
+  if (!finished && (state.won || state.lost)) {
+    hazards.stop();
+    if (state.won) {
+      state.score = computeScore(state.level.base, state.seconds, state.hints);
+      saveBest(state.level.id, state.score);
+      launchConfetti();
+    }
+    banner.replaceChildren(renderEndBanner(state, () => startGame(state.level.id)));
+    input.update(state, failedIds, false);
+  }
+  statusBar.update(state);
 
   if (unlockedRule) {
     if (unlockedRule.id === "fire") hazards.startFire();
-    if (unlockedRule.id === "chicken") hazards.hatch();
+    if (unlockedRule.id === "feed") hazards.startMeals();
     refresh();
   }
 }
 
-function restart() {
-  hazards.stop();
-  state = createGameState(refresh);
-  rulesList.reset();
-  refresh();
-  passwordInput.input.focus();
-}
-
-refresh();
-passwordInput.input.focus();
+showMenu();
