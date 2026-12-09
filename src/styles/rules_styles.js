@@ -10,4 +10,6 @@ export const RULE_DESCRIPTION = "leading-snug";
 export const RULE_NOTE = "mt-2 text-sm font-semibold text-ocean empty:hidden";
 export const RULE_LESSON = "mt-2 rounded-lg bg-sand px-3 py-2 text-sm";
 export const RULE_EXTRA = "mt-3 flex flex-wrap items-center justify-center gap-2";
-export const HINT_BUTTON = "mt-2 text-xs font-bold text-ocean underline hover:text-laterite";
+export const HINT_ROW = "mt-3 flex items-center justify-end gap-2";
+export const HINT_ICON = "flex h-9 w-9 items-center justify-center rounded-full bg-sand text-lg transition hover:scale-110 hover:bg-ocean/20 focus-visible:ring-4 focus-visible:ring-ocean";
+export const HINT_CHOICE = "rounded-full border-2 border-ocean bg-white px-3 py-1 text-xs font-bold text-ocean transition hover:bg-ocean hover:text-sand motion-safe:animate-pop";
