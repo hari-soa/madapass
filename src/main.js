@@ -1,7 +1,10 @@
 import "./index.css";
-import { APP_CONTAINER } from "./styles.js";
+import { APP_CONTAINER, GAME_GRID, GAME_SIDE, GAME_MAIN } from "./styles.js";
 import { renderHeader } from "./sections/header.js";
 import { renderLevelMenu } from "./sections/level_menu.js";
+import { createGuidePanel } from "./sections/guide_panel.js";
+import { createBackdrop } from "./sections/backdrop.js";
+import { createFactCard } from "./sections/facts_panel.js";
 import { createStatusBar } from "./sections/status_bar.js";
 import { createStrengthMeter } from "./sections/strength_meter.js";
 import { renderPasswordInput } from "./sections/password_input.js";
@@ -14,7 +17,7 @@ import { computeScore, saveBest } from "./utils/score.js";
 
 const container = document.createElement("main");
 container.className = APP_CONTAINER;
-document.querySelector("#app").appendChild(container);
+document.querySelector("#app").append(createBackdrop(), container);
 
 let game = null;
 
@@ -51,13 +54,24 @@ function startGame(levelId) {
   });
   current.banner = document.createElement("div");
   current.clock = setInterval(() => {
-    if (!state.started || state.won || state.lost) return;
+    if (!state.started || state.won || state.lost || document.hidden) return;
     state.seconds += 1;
     current.statusBar.update(state);
   }, 1000);
   game = current;
 
-  container.replaceChildren(renderHeader(), current.statusBar.element, current.input.section, current.meter.element, current.banner, current.rules.element);
+  const guide = createGuidePanel(state.level);
+  const side = document.createElement("div");
+  side.className = GAME_SIDE;
+  side.append(current.statusBar.element, current.input.section, current.meter.element, current.banner, createFactCard());
+  const main = document.createElement("div");
+  main.className = GAME_MAIN;
+  main.appendChild(current.rules.element);
+  const grid = document.createElement("div");
+  grid.className = GAME_GRID;
+  grid.append(side, main);
+
+  container.replaceChildren(renderHeader(guide.toggle), guide.element, grid);
   refresh();
   current.input.input.focus();
 }
