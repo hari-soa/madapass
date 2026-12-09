@@ -1,7 +1,9 @@
-export const GUIDE_PANEL = "relative mb-6 rounded-3xl border-2 border-ocean bg-white p-5 shadow-lg motion-safe:animate-rise";
+export const GUIDE_OVERLAY = "fixed inset-0 z-50 flex items-center justify-center bg-forest/70 p-4 backdrop-blur-sm";
+export const GUIDE_PANEL = "relative max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-3xl border-4 border-ocean bg-white p-5 shadow-2xl motion-safe:animate-rise lg:p-8";
 export const GUIDE_TITLE = "pr-10 text-lg font-extrabold";
 export const GUIDE_CLOSE = "absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-sand text-xl font-bold leading-none hover:bg-laterite hover:text-sand";
-export const GUIDE_LIST = "mt-3 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-x-8";
+export const GUIDE_LIST = "mt-4 flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-x-8 lg:gap-y-4";
 export const GUIDE_ITEM = "flex items-start gap-3 text-sm text-stone-800";
 export const GUIDE_NUMBER = "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-forest text-xs font-bold text-sand";
 export const HELP_BUTTON = "absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-sand/25 text-lg font-extrabold text-sand transition hover:bg-sand/50 focus-visible:ring-4 focus-visible:ring-sand/60";
+export const GUIDE_START = "mt-5 w-full rounded-full bg-laterite px-6 py-2 font-bold text-sand transition hover:scale-105 focus-visible:ring-4 focus-visible:ring-ocean";
