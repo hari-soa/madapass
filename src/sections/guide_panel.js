@@ -1,12 +1,18 @@
-import { GUIDE_PANEL, GUIDE_TITLE, GUIDE_CLOSE, GUIDE_LIST, GUIDE_ITEM, GUIDE_NUMBER } from "../styles.js";
+import { GUIDE_OVERLAY, GUIDE_PANEL, GUIDE_TITLE, GUIDE_CLOSE, GUIDE_LIST, GUIDE_ITEM, GUIDE_NUMBER, GUIDE_START } from "../styles.js";
 import { GUIDES } from "../data/guides.js";
 
-export function createGuidePanel(level) {
-  const element = document.createElement("section");
-  element.className = GUIDE_PANEL;
-  element.setAttribute("aria-label", `How to play ${level.name}`);
+export function createGuidePanel(level, onClose) {
+  const overlay = document.createElement("div");
+  overlay.className = GUIDE_OVERLAY;
+  overlay.setAttribute("role", "dialog");
+  overlay.setAttribute("aria-modal", "true");
+  overlay.setAttribute("aria-labelledby", "guide-title");
+
+  const panel = document.createElement("section");
+  panel.className = GUIDE_PANEL;
 
   const title = document.createElement("h2");
+  title.id = "guide-title";
   title.className = GUIDE_TITLE;
   title.textContent = `📜 How to play · ${level.icon} ${level.name}`;
 
@@ -30,11 +36,41 @@ export function createGuidePanel(level) {
     list.appendChild(item);
   });
 
+  const start = document.createElement("button");
+  start.type = "button";
+  start.className = GUIDE_START;
+  start.textContent = "Let's play";
+
+  let isOpen = false;
+
   function setOpen(open) {
-    element.hidden = !open;
+    isOpen = open;
+    overlay.style.display = open ? "" : "none";
+    document.body.style.overflow = open ? "hidden" : "";
+    if (open) close.focus();
+    else onClose();
   }
 
-  close.addEventListener("click", () => setOpen(false));
-  element.append(title, close, list);
-  return { element, toggle: () => setOpen(element.hidden) };
+  [close, start].forEach((button) => button.addEventListener("click", () => setOpen(false)));
+  overlay.addEventListener("click", (event) => {
+    if (event.target === overlay) setOpen(false);
+  });
+  overlay.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") setOpen(false);
+    if (event.key === "Tab") {
+      event.preventDefault();
+      (document.activeElement === close ? start : close).focus();
+    }
+  });
+
+  panel.append(title, close, list, start);
+  overlay.appendChild(panel);
+  return {
+    element: overlay,
+    open: () => setOpen(true),
+    toggle: () => setOpen(!isOpen),
+    destroy: () => {
+      document.body.style.overflow = "";
+    },
+  };
 }
