@@ -1,8 +1,9 @@
-import { RULES_LIST, RULE_ITEM, RULE_ITEM_PASSED, RULE_ITEM_FAILED, RULE_HEADING, RULE_HEADING_PASSED, RULE_HEADING_FAILED, RULE_BODY, RULE_DESCRIPTION, RULE_NOTE, RULE_LESSON, RULE_EXTRA, HINT_BUTTON, WIDGET_BUTTON } from "../styles.js";
+import { RULES_LIST, RULE_ITEM, RULE_ITEM_PASSED, RULE_ITEM_FAILED, RULE_HEADING, RULE_HEADING_PASSED, RULE_HEADING_FAILED, RULE_BODY, RULE_DESCRIPTION, RULE_NOTE, RULE_LESSON, RULE_EXTRA, HINT_ROW, HINT_ICON, HINT_CHOICE, WIDGET_BUTTON } from "../styles.js";
 import { createCaptcha } from "../widgets/captcha_widget.js";
 import { createColorSwatch } from "../widgets/color_swatch.js";
 import { createWordPuzzle } from "../widgets/word_puzzle.js";
 import { createChessBoard } from "../widgets/chess_board.js";
+import { LETTER_HINT_COST, ANSWER_HINT_COST } from "../utils/score.js";
 
 const WIDGETS = {
   captcha: (rule, handlers) => createCaptcha(rule.source, handlers.onChange),
@@ -16,6 +17,61 @@ function element(tag, className, text = "") {
   node.className = className;
   node.textContent = text;
   return node;
+}
+
+function createChoice(label, onPick) {
+  const button = element("button", HINT_CHOICE, label);
+  button.type = "button";
+  button.addEventListener("click", onPick);
+  return button;
+}
+
+function createHintTool(rule, handlers) {
+  const letters = rule.answer ? [...rule.answer] : null;
+  const note = element("p", RULE_NOTE);
+  const row = element("div", HINT_ROW);
+  const choices = element("div", "flex items-center gap-2");
+  choices.style.display = "none";
+  const icon = element("button", HINT_ICON, "💡");
+  icon.type = "button";
+  icon.setAttribute("aria-label", "Get a hint");
+  icon.setAttribute("aria-expanded", "false");
+  row.append(choices, icon);
+
+  let shown = 0;
+  const close = () => {
+    choices.style.display = "none";
+    icon.setAttribute("aria-expanded", "false");
+  };
+  const finish = () => {
+    close();
+    icon.style.display = "none";
+  };
+  const letterChoice = createChoice(`A letter −${LETTER_HINT_COST}`, () => {
+    shown += 1;
+    note.textContent = letters.map((letter, index) => (index < shown ? letter : "_")).join(" ");
+    handlers.onHint(LETTER_HINT_COST);
+    if (shown >= letters.length) finish();
+  });
+  const answerChoice = createChoice(`Full answer −${ANSWER_HINT_COST}`, () => {
+    note.textContent = `Answer: ${rule.answer}`;
+    handlers.onHint(ANSWER_HINT_COST);
+    finish();
+  });
+  const clueChoice = createChoice(`A clue −${LETTER_HINT_COST}`, () => {
+    note.textContent = rule.hint;
+    handlers.onHint(LETTER_HINT_COST);
+    finish();
+  });
+  if (letters) choices.append(letterChoice, answerChoice);
+  else choices.append(clueChoice);
+
+  icon.addEventListener("click", () => {
+    const open = choices.style.display === "none";
+    choices.style.display = open ? "flex" : "none";
+    icon.setAttribute("aria-expanded", String(open));
+  });
+  return { note, row };
 }
 
 function createCard(rule, handlers) {
@@ -38,18 +94,11 @@ function createCard(rule, handlers) {
   const lesson = element("p", RULE_LESSON, rule.lesson ? `💡 ${rule.lesson}` : "");
   body.append(status, lesson);
 
-  if (rule.hint) {
-    const hint = element("button", HINT_BUTTON, "Hint (−100)");
-    hint.type = "button";
-    hint.addEventListener("click", () => {
-      hint.replaceWith(element("p", RULE_NOTE, rule.hint));
-      handlers.onHint();
-    });
-    body.appendChild(hint);
-  }
+  const hintTool = rule.hint ? createHintTool(rule, handlers) : null;
+  if (hintTool) body.append(hintTool.note, hintTool.row);
 
   item.append(heading, body);
-  return { item, heading, status, lesson };
+  return { item, heading, status, lesson, hintRow: hintTool && hintTool.row };
 }
 
 export function createRulesList(handlers) {
@@ -62,13 +111,14 @@ export function createRulesList(handlers) {
         cards.set(rule.number, createCard(rule, handlers));
         list.appendChild(cards.get(rule.number).item);
       }
-      const { item, heading, status, lesson } = cards.get(rule.number);
+      const { item, heading, status, lesson, hintRow } = cards.get(rule.number);
       item.className = `${RULE_ITEM} ${rule.passed ? RULE_ITEM_PASSED : RULE_ITEM_FAILED}`;
       item.style.order = String((rule.passed ? 1000 : 0) - rule.number);
       heading.className = `${RULE_HEADING} ${rule.passed ? RULE_HEADING_PASSED : RULE_HEADING_FAILED}`;
       heading.textContent = `${rule.passed ? "✓" : "✗"} Rule ${rule.number}`;
       status.textContent = rule.status && !rule.passed ? rule.status(password) : "";
       lesson.hidden = !rule.passed || !rule.lesson;
+      if (hintRow) hintRow.style.display = rule.passed ? "none" : "";
     });
   }
 
